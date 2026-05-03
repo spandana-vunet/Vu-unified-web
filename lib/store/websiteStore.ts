@@ -1,12 +1,21 @@
 import { create } from 'zustand'
 import websiteData from '../data/websites.json'
 import type { Website, Category } from '../data/websites'
-import fs from 'fs'
-import path from 'path'
 
-const websitesPath = path.join(process.cwd(), 'lib/data/websites.json')
+let fs: any = null
+let path: any = null
+
+if (typeof window === 'undefined') {
+  fs = require('fs')
+  path = require('path')
+}
+
+const websitesPath = typeof window === 'undefined' 
+  ? path.join(process.cwd(), 'lib/data/websites.json')
+  : null
 
 function saveWebsitesToFile(websites: Website[]) {
+  if (typeof window !== 'undefined' || !fs || !websitesPath) return
   try {
     fs.writeFileSync(websitesPath, JSON.stringify(websites, null, 2))
   } catch (err) {
@@ -19,7 +28,7 @@ interface WebsiteStore {
   searchQuery: string
   selectedCategory: string
   sortMode: 'clicks' | 'alpha' | 'custom'
-  
+
   setSearch: (query: string) => void
   setCategory: (category: string) => void
   setSortMode: (mode: 'clicks' | 'alpha' | 'custom') => void
@@ -33,6 +42,7 @@ interface WebsiteStore {
 export const useWebsiteStore = create<WebsiteStore>()((set) => ({
   websites: websiteData.map((site, index) => ({
     ...site,
+    category: site.category as Category,
     orderIndex: index,
   })),
   searchQuery: '',
@@ -100,11 +110,6 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
       }))
 
       saveWebsitesToFile(reordered)
-      return { websites: reordered }
-    }),
-}))
-
-
       return { websites: reordered }
     }),
 }))

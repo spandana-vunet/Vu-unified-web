@@ -51,17 +51,16 @@ Use exactly this stack. Do not change it.
 
 ## 4. DATA STORAGE
 
-There is no database. All website data lives in a single TypeScript file at:
+There is no database. All website data lives in a single TypeScript/JSON file at:
 
 ```
-lib/data/websites.ts
+lib/data/websites.ts  (exported as websites)
+lib/data/websites.json (actual JSON file for persistence)
 ```
 
 This file exports a typed array of website objects. It is the single source of truth for the default list of websites.
 
-At runtime, Zustand loads this data into memory. Any changes made by admins (add, edit, delete, reorder) exist only in the Zustand store for that session. When the page refreshes, the data resets to the default list in the file.
-
-This is intentional. The app is an internal tool used within a session, and simplicity is preferred over persistence for now.
+At runtime, Zustand loads this data into memory. Any changes made by admins (add, edit, delete, reorder, click) are automatically saved back to the JSON file, ensuring persistence across page refreshes and server restarts.
 
 ### Website Object Shape
 
