@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogOverlay } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -102,16 +102,14 @@ export function AddEditModal({ isOpen, onClose, editingWebsite }: AddEditModalPr
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogOverlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" />
-      <DialogContent className="sm:max-w-md z-50">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{editingWebsite ? 'Edit Website' : 'Add Website'}</DialogTitle>
           <DialogDescription>
             {editingWebsite ? 'Update the website details' : 'Add a new website to the dashboard'}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">          <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
             <Input id="name" {...register('name')} />
             {errors.name && <p className="text-sm text-red-500">{errors.name.message}</p>}

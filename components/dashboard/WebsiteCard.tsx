@@ -108,7 +108,7 @@ export function WebsiteCard({ website, isAdmin, sortMode }: WebsiteCardProps) {
       </div>
 
       {isAdmin && (
-        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-[60]">
           <Button
             variant="ghost"
             size="icon"
