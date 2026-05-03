@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { signOut } from 'next-auth/react'
-import { Sun, Moon, Search, LogOut, User } from 'lucide-react'
+import { Sun, Moon, Search, LogOut, User, Settings } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -116,6 +116,11 @@ export function Header() {
                     <span className="text-xs text-muted-foreground">{userEmail}</span>
                   </div>
                 </div>
+                <div className="my-1 h-px bg-border" />
+                <DropdownMenuItem className="cursor-pointer">
+                  <Settings className="w-4 h-4 mr-2" />
+                  Account Settings
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => signOut({ callbackUrl: '/login' })}
                   className="text-red-600 focus:text-red-700 dark:text-red-400"

@@ -178,5 +178,14 @@
     "logoUrl": "https://www.google.com/s2/favicons?domain=terraform.io&sz=64",
     "clickCount": 0,
     "orderIndex": 19
+  },
+  {
+    "name": "vtu internship website",
+    "url": "https://vtu.internyet.in/sign-in",
+    "category": "Dev",
+    "logoUrl": "https://www.google.com/s2/favicons?domain=vtu.internyet.in&sz=64",
+    "id": "op6h6rh67jr",
+    "clickCount": 0,
+    "orderIndex": 20
   }
 ]

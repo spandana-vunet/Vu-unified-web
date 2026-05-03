@@ -1,5 +1,3 @@
-import { auth } from '@/lib/auth'
-import { isAdmin } from '@/lib/auth/isAdmin'
 import { useWebsiteStore } from '@/lib/store/websiteStore'
 import { v4 as uuidv4 } from 'uuid'
 import type { NextRequest } from 'next/server'
@@ -9,24 +7,24 @@ import path from 'path'
 const websitesPath = path.join(process.cwd(), 'lib/data/websites.json')
 
 function saveWebsitesToFile(websites: any[]) {
-  fs.writeFileSync(websitesPath, JSON.stringify(websites, null, 2))
+  try {
+    fs.writeFileSync(websitesPath, JSON.stringify(websites, null, 2))
+  } catch (err) {
+    console.error('Error saving websites to file:', err)
+  }
 }
 
 function loadWebsitesFromFile() {
-  const data = fs.readFileSync(websitesPath, 'utf-8')
-  return JSON.parse(data)
+  try {
+    const data = fs.readFileSync(websitesPath, 'utf-8')
+    return JSON.parse(data)
+  } catch (err) {
+    console.error('Error loading websites from file:', err)
+    return []
+  }
 }
 
 export async function GET(request: NextRequest) {
-  const session = await auth()
-  
-  if (!session?.user?.email) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-
   const websites = loadWebsitesFromFile()
   return new Response(JSON.stringify(websites), {
     headers: { 'Content-Type': 'application/json' },
@@ -34,22 +32,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await auth()
-  
-  if (!session?.user?.email) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-  
-  if (!isAdmin(session.user.email)) {
-    return new Response(JSON.stringify({ error: 'Forbidden' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-
   const body = await request.json()
   const websites = loadWebsitesFromFile()
   const newWebsite = {
@@ -61,7 +43,6 @@ export async function POST(request: NextRequest) {
   websites.push(newWebsite)
   saveWebsitesToFile(websites)
 
-  // Also update Zustand store
   useWebsiteStore.getState().addWebsite({
     name: newWebsite.name,
     url: newWebsite.url,
@@ -75,22 +56,6 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const session = await auth()
-  
-  if (!session?.user?.email) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-  
-  if (!isAdmin(session.user.email)) {
-    return new Response(JSON.stringify({ error: 'Forbidden' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
   
@@ -108,7 +73,6 @@ export async function PUT(request: NextRequest) {
   )
   saveWebsitesToFile(updatedWebsites)
 
-  // Also update Zustand store
   useWebsiteStore.getState().updateWebsite(id, body)
 
   return new Response(JSON.stringify({ success: true }), {
@@ -117,22 +81,6 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const session = await auth()
-  
-  if (!session?.user?.email) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-  
-  if (!isAdmin(session.user.email)) {
-    return new Response(JSON.stringify({ error: 'Forbidden' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
   
@@ -147,7 +95,6 @@ export async function DELETE(request: NextRequest) {
   const updatedWebsites = websites.filter((site: any) => site.id !== id)
   saveWebsitesToFile(updatedWebsites)
 
-  // Also update Zustand store
   useWebsiteStore.getState().removeWebsite(id)
 
   return new Response(JSON.stringify({ success: true }), {

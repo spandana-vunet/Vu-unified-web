@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogOverlay } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useWebsiteStore } from '@/lib/store/websiteStore'
 import { CATEGORIES, type Category } from '@/lib/data/websites'
 import { toast } from 'sonner'
+
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -101,7 +102,8 @@ export function AddEditModal({ isOpen, onClose, editingWebsite }: AddEditModalPr
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogOverlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" />
+      <DialogContent className="sm:max-w-md z-50">
         <DialogHeader>
           <DialogTitle>{editingWebsite ? 'Edit Website' : 'Add Website'}</DialogTitle>
           <DialogDescription>

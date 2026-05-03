@@ -24,7 +24,7 @@ export default function DashboardPage() {
   const [isAdmin, setIsAdmin] = useState(false)
   const [userData, setUserData] = useState<any>(null)
 
-  const { websites } = useWebsiteStore()
+  const { websites, loaded, loadWebsites } = useWebsiteStore()
 
   useEffect(() => {
     setIsMounted(true)
@@ -54,6 +54,13 @@ export default function DashboardPage() {
     }
     checkAuth()
   }, [router])
+
+  // On client, load websites from API
+  useEffect(() => {
+    if (isMounted && !loaded) {
+      loadWebsites()
+    }
+  }, [isMounted, loaded, loadWebsites])
 
   const handleEdit = (website: any) => {
     setSelectedWebsite(website)

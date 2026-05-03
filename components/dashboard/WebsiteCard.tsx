@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge'
 import { useWebsiteStore } from '@/lib/store/websiteStore'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { DeleteDialog } from './DeleteDialog'
+import { AddEditModal } from './AddEditModal'
 
 const CATEGORY_COLORS = {
   Dev: { bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-300' },
@@ -31,11 +33,15 @@ export function WebsiteCard({ website, isAdmin, sortMode }: WebsiteCardProps) {
   const [imageError, setImageError] = useState(false)
   const theme = useTheme()
   const router = useRouter()
-  const { removeWebsite } = useWebsiteStore()
+  const { removeWebsite, updateWebsite } = useWebsiteStore()
   const categoryColors = CATEGORY_COLORS[website.category as keyof typeof CATEGORY_COLORS] || CATEGORY_COLORS.Dev
 
-  const handleDelete = async () => {
-    await removeWebsite(website.id)
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false)
+
+  const confirmDelete = () => {
+    removeWebsite(website.id)
+    setIsDeleteOpen(false)
   }
 
   const showDragHandle = isAdmin && sortMode === 'custom'
@@ -66,21 +72,19 @@ export function WebsiteCard({ website, isAdmin, sortMode }: WebsiteCardProps) {
         }}
       >
         <div className="flex items-start gap-3">
-          <div className="relative">
-            <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center overflow-hidden border border-border">
-              {!imageError ? (
-                <img
-                  src={website.logoUrl}
-                  alt={website.name}
-                  className="w-full h-full object-contain"
-                  onError={() => setImageError(true)}
-                />
-              ) : (
-                <span className="text-lg font-semibold text-muted-foreground">
-                  {website.name.charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
+          <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center overflow-hidden border border-border">
+            {!imageError ? (
+              <img
+                src={website.logoUrl}
+                alt={website.name}
+                className="w-full h-full object-contain bg-white"
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <span className="text-lg font-semibold text-muted-foreground">
+                {website.name.charAt(0).toUpperCase()}
+              </span>
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-medium text-sm text-foreground truncate">{website.name}</h3>
@@ -109,9 +113,7 @@ export function WebsiteCard({ website, isAdmin, sortMode }: WebsiteCardProps) {
             variant="ghost"
             size="icon"
             className="h-6 w-6 hover:bg-accent"
-            onClick={() => {
-              // Edit handler - to be implemented
-            }}
+            onClick={() => setIsEditOpen(true)}
           >
             <Pencil className="w-3 h-3" />
           </Button>
@@ -119,12 +121,25 @@ export function WebsiteCard({ website, isAdmin, sortMode }: WebsiteCardProps) {
             variant="ghost"
             size="icon"
             className="h-6 w-6 hover:bg-destructive hover:text-destructive-foreground"
-            onClick={handleDelete}
+            onClick={() => setIsDeleteOpen(true)}
           >
             <Trash2 className="w-3 h-3" />
           </Button>
         </div>
       )}
+
+      <AddEditModal
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        editingWebsite={website}
+      />
+
+      <DeleteDialog
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        websiteName={website.name}
+        onConfirm={confirmDelete}
+      />
     </div>
   )
 }

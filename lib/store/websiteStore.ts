@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import websiteData from '../data/websites.json'
 import type { Website, Category } from '../data/websites'
 
 let fs: any = null
@@ -28,10 +27,12 @@ interface WebsiteStore {
   searchQuery: string
   selectedCategory: string
   sortMode: 'clicks' | 'alpha' | 'custom'
-
+  loaded: boolean
+  
   setSearch: (query: string) => void
   setCategory: (category: string) => void
   setSortMode: (mode: 'clicks' | 'alpha' | 'custom') => void
+  loadWebsites: () => Promise<void>
   addWebsite: (site: Omit<Website, 'id' | 'clickCount' | 'orderIndex'>) => void
   updateWebsite: (id: string, changes: Partial<Omit<Website, 'id' | 'clickCount'>>) => void
   removeWebsite: (id: string) => void
@@ -40,18 +41,38 @@ interface WebsiteStore {
 }
 
 export const useWebsiteStore = create<WebsiteStore>()((set) => ({
-  websites: websiteData.map((site, index) => ({
-    ...site,
-    category: site.category as Category,
-    orderIndex: index,
-  })),
+  websites: typeof window === 'undefined' 
+    ? require('../data/websites.json').map((site: any, index: number) => ({
+        ...site,
+        category: site.category as Category,
+        orderIndex: index,
+      }))
+    : [],
   searchQuery: '',
   selectedCategory: 'All',
   sortMode: 'custom',
+  loaded: typeof window === 'undefined',
 
   setSearch: (query) => set({ searchQuery: query }),
   setCategory: (category) => set({ selectedCategory: category }),
   setSortMode: (sortMode) => set({ sortMode }),
+  
+  loadWebsites: async () => {
+    try {
+      const res = await fetch('/api/websites')
+      const data: Website[] = await res.json()
+      set({
+        websites: data.map((site, index) => ({
+          ...site,
+          category: site.category as Category,
+          orderIndex: index,
+        })),
+        loaded: true,
+      })
+    } catch (err) {
+      console.error('Error loading websites:', err)
+    }
+  },
 
   addWebsite: (site) =>
     set((state) => {
@@ -65,6 +86,12 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
         },
       ]
       saveWebsitesToFile(newWebsites)
+      fetch('/api/websites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(site),
+        credentials: 'include',
+      }).catch(() => {})
       return { websites: newWebsites }
     }),
 
@@ -74,6 +101,12 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
         site.id === id ? { ...site, ...changes } : site
       )
       saveWebsitesToFile(newWebsites)
+      fetch(`/api/websites?id=${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(changes),
+        credentials: 'include',
+      }).catch(() => {})
       return { websites: newWebsites }
     }),
 
@@ -81,6 +114,10 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
     set((state) => {
       const newWebsites = state.websites.filter((site) => site.id !== id)
       saveWebsitesToFile(newWebsites)
+      fetch(`/api/websites?id=${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      }).catch(() => {})
       return { websites: newWebsites }
     }),
 
@@ -90,6 +127,10 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
         site.id === id ? { ...site, clickCount: site.clickCount + 1 } : site
       )
       saveWebsitesToFile(newWebsites)
+      fetch(`/api/websites/${id}/click`, {
+        method: 'POST',
+        credentials: 'include',
+      }).catch(() => {})
       return { websites: newWebsites }
     }),
 
