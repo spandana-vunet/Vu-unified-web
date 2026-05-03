@@ -1,6 +1,18 @@
 import { create } from 'zustand'
-import { websites as defaultWebsites } from '../data/websites'
+import websiteData from '../data/websites.json'
 import type { Website, Category } from '../data/websites'
+import fs from 'fs'
+import path from 'path'
+
+const websitesPath = path.join(process.cwd(), 'lib/data/websites.json')
+
+function saveWebsitesToFile(websites: Website[]) {
+  try {
+    fs.writeFileSync(websitesPath, JSON.stringify(websites, null, 2))
+  } catch (err) {
+    console.error('Error saving websites to file:', err)
+  }
+}
 
 interface WebsiteStore {
   websites: Website[]
@@ -19,7 +31,7 @@ interface WebsiteStore {
 }
 
 export const useWebsiteStore = create<WebsiteStore>()((set) => ({
-  websites: defaultWebsites.map((site, index) => ({
+  websites: websiteData.map((site, index) => ({
     ...site,
     orderIndex: index,
   })),
@@ -32,8 +44,8 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
   setSortMode: (sortMode) => set({ sortMode }),
 
   addWebsite: (site) =>
-    set((state) => ({
-      websites: [
+    set((state) => {
+      const newWebsites = [
         ...state.websites,
         {
           ...site,
@@ -41,27 +53,35 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
           clickCount: 0,
           orderIndex: state.websites.length,
         },
-      ],
-    })),
+      ]
+      saveWebsitesToFile(newWebsites)
+      return { websites: newWebsites }
+    }),
 
   updateWebsite: (id, changes) =>
-    set((state) => ({
-      websites: state.websites.map((site) =>
+    set((state) => {
+      const newWebsites = state.websites.map((site) =>
         site.id === id ? { ...site, ...changes } : site
-      ),
-    })),
+      )
+      saveWebsitesToFile(newWebsites)
+      return { websites: newWebsites }
+    }),
 
   removeWebsite: (id) =>
-    set((state) => ({
-      websites: state.websites.filter((site) => site.id !== id),
-    })),
+    set((state) => {
+      const newWebsites = state.websites.filter((site) => site.id !== id)
+      saveWebsitesToFile(newWebsites)
+      return { websites: newWebsites }
+    }),
 
   incrementClick: (id) =>
-    set((state) => ({
-      websites: state.websites.map((site) =>
+    set((state) => {
+      const newWebsites = state.websites.map((site) =>
         site.id === id ? { ...site, clickCount: site.clickCount + 1 } : site
-      ),
-    })),
+      )
+      saveWebsitesToFile(newWebsites)
+      return { websites: newWebsites }
+    }),
 
   reorder: (activeId, overId) =>
     set((state) => {
@@ -78,6 +98,12 @@ export const useWebsiteStore = create<WebsiteStore>()((set) => ({
         ...site,
         orderIndex: index,
       }))
+
+      saveWebsitesToFile(reordered)
+      return { websites: reordered }
+    }),
+}))
+
 
       return { websites: reordered }
     }),

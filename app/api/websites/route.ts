@@ -3,6 +3,19 @@ import { isAdmin } from '@/lib/auth/isAdmin'
 import { useWebsiteStore } from '@/lib/store/websiteStore'
 import { v4 as uuidv4 } from 'uuid'
 import type { NextRequest } from 'next/server'
+import fs from 'fs'
+import path from 'path'
+
+const websitesPath = path.join(process.cwd(), 'lib/data/websites.json')
+
+function saveWebsitesToFile(websites: any[]) {
+  fs.writeFileSync(websitesPath, JSON.stringify(websites, null, 2))
+}
+
+function loadWebsitesFromFile() {
+  const data = fs.readFileSync(websitesPath, 'utf-8')
+  return JSON.parse(data)
+}
 
 export async function GET(request: NextRequest) {
   const session = await auth()
@@ -14,7 +27,7 @@ export async function GET(request: NextRequest) {
     })
   }
 
-  const websites = useWebsiteStore.getState().websites
+  const websites = loadWebsitesFromFile()
   return new Response(JSON.stringify(websites), {
     headers: { 'Content-Type': 'application/json' },
   })
@@ -38,13 +51,17 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
+  const websites = loadWebsitesFromFile()
   const newWebsite = {
     id: uuidv4(),
     clickCount: 0,
-    orderIndex: useWebsiteStore.getState().websites.length,
+    orderIndex: websites.length,
     ...body,
   }
-  
+  websites.push(newWebsite)
+  saveWebsitesToFile(websites)
+
+  // Also update Zustand store
   useWebsiteStore.getState().addWebsite({
     name: newWebsite.name,
     url: newWebsite.url,
@@ -85,6 +102,13 @@ export async function PUT(request: NextRequest) {
   }
 
   const body = await request.json()
+  const websites = loadWebsitesFromFile()
+  const updatedWebsites = websites.map((site: any) =>
+    site.id === id ? { ...site, ...body } : site
+  )
+  saveWebsitesToFile(updatedWebsites)
+
+  // Also update Zustand store
   useWebsiteStore.getState().updateWebsite(id, body)
 
   return new Response(JSON.stringify({ success: true }), {
@@ -119,6 +143,11 @@ export async function DELETE(request: NextRequest) {
     })
   }
 
+  const websites = loadWebsitesFromFile()
+  const updatedWebsites = websites.filter((site: any) => site.id !== id)
+  saveWebsitesToFile(updatedWebsites)
+
+  // Also update Zustand store
   useWebsiteStore.getState().removeWebsite(id)
 
   return new Response(JSON.stringify({ success: true }), {
