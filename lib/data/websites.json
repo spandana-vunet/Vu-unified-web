@@ -187,5 +187,23 @@
     "id": "op6h6rh67jr",
     "clickCount": 0,
     "orderIndex": 20
+  },
+  {
+    "name": "NotebookLM",
+    "url": "https://notebooklm.google.com/",
+    "category": "Dev",
+    "logoUrl": "https://www.google.com/s2/favicons?domain=notebooklm.google.com&sz=64",
+    "id": "4csmozwxhvj",
+    "clickCount": 0,
+    "orderIndex": 21
+  },
+  {
+    "name": "vtu",
+    "url": "https://vtu.internyet.in/sign-in",
+    "category": "Dev",
+    "logoUrl": "https://www.google.com/s2/favicons?domain=vtu.internyet.in&sz=64",
+    "id": "k4t3l9bamjs",
+    "clickCount": 0,
+    "orderIndex": 22
   }
 ]
