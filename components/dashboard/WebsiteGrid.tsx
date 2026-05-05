@@ -10,7 +10,7 @@ import { WebsiteCard } from './WebsiteCard'
 import { SortableWebsiteCard } from './SortableWebsiteCard'
 import { EmptyState } from './EmptyState'
 
-export function WebsiteGrid() {
+export function WebsiteGrid({ isAdmin = true }: { isAdmin?: boolean }) {
   const {
     websites,
     searchQuery,
@@ -85,7 +85,7 @@ export function WebsiteGrid() {
               <SortableWebsiteCard
                 key={website.id}
                 website={website}
-                isAdmin={true}
+                isAdmin={isAdmin}
                 sortMode={sortMode}
               />
             ))}
@@ -98,10 +98,10 @@ export function WebsiteGrid() {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
       {filteredWebsites.map((website: any, index: number) => (
-        <WebsiteCard
+        <SortableWebsiteCard
           key={website.id}
           website={website}
-          isAdmin={false}
+          isAdmin={isAdmin}
           sortMode={sortMode}
         />
       ))}

@@ -128,7 +128,7 @@ export default function DashboardPage() {
           <SortDropdown />
         </div>
 
-        <WebsiteGrid />
+        <WebsiteGrid isAdmin={isAdmin} />
 
         <AddEditModal
           isOpen={isAddModalOpen}
